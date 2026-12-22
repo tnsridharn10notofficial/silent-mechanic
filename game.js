@@ -144,6 +144,12 @@ function update(deltaTime) {
       }
     }
     for (const worker of workers) {
+      let speedScale = 1 + (selectedLevel - 1) * 0.12;
+      if (!hidden && Math.hypot(player.x - worker.x, player.y - worker.y) < 150) {
+        worker.vx = player.x > worker.x ? 58 * speedScale : -58 * speedScale;
+      } else if (Math.abs(worker.vx) > 45) {
+        worker.vx = worker.vx > 0 ? 35 * speedScale : -35 * speedScale;
+      }
       worker.x += worker.vx * deltaTime;
       if (worker.x <= worker.route[0] || worker.x >= worker.route[1]) worker.vx *= -1;
       const distance = Math.hypot(player.x - worker.x, player.y - worker.y);
