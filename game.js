@@ -11,6 +11,11 @@ let selectedLevel = 1;
 let mouse = { x: 0, y: 0, down: false };
 const keys = new Set();
 const player = { x: 80, y: 270, radius: 14, speed: 150, facing: 1 };
+const walls = [
+  { x: 220, y: 85, w: 24, h: 370 },
+  { x: 430, y: 0, w: 24, h: 210 },
+  { x: 430, y: 330, w: 24, h: 210 },
+];
 
 const menuButtons = [
   { label: "START LEVEL 1", level: 1, y: 310 },
@@ -72,10 +77,21 @@ function update(deltaTime) {
     const length = Math.hypot(dx, dy);
     dx /= length;
     dy /= length;
-    player.x = Math.max(player.radius, Math.min(WIDTH - player.radius, player.x + dx * player.speed * deltaTime));
-    player.y = Math.max(player.radius, Math.min(HEIGHT - player.radius, player.y + dy * player.speed * deltaTime));
+    const nextX = player.x + dx * player.speed * deltaTime;
+    if (!collides(nextX, player.y)) player.x = Math.max(player.radius, Math.min(WIDTH - player.radius, nextX));
+    const nextY = player.y + dy * player.speed * deltaTime;
+    if (!collides(player.x, nextY)) player.y = Math.max(player.radius, Math.min(HEIGHT - player.radius, nextY));
     if (dx) player.facing = Math.sign(dx);
   }
+}
+
+function collides(x, y) {
+  return walls.some((wall) =>
+    x + player.radius > wall.x &&
+    x - player.radius < wall.x + wall.w &&
+    y + player.radius > wall.y &&
+    y - player.radius < wall.y + wall.h
+  );
 }
 
 function draw() {
@@ -113,6 +129,8 @@ function drawMenu() {
 function drawPlaceholderLevel() {
   ctx.fillStyle = "#101719";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillStyle = "#27343a";
+  for (const wall of walls) ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
   ctx.fillStyle = "#8cc9c5";
   ctx.font = "700 30px Segoe UI";
   ctx.textAlign = "center";
