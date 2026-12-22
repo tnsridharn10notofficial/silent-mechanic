@@ -32,6 +32,24 @@ const workers = [
 let hidden = false;
 let detection = 0;
 const exitZone = { x: 875, y: 250, w: 70, h: 90 };
+const levelThemes = [
+  null,
+  { floor: "#101719", accent: "#57c7a5", name: "Intake Wing" },
+  { floor: "#111317", accent: "#6aa6c8", name: "Boiler Hall" },
+  { floor: "#161310", accent: "#c29a52", name: "Heat Division" },
+  { floor: "#101514", accent: "#85a78a", name: "Cold Storage" },
+  { floor: "#151116", accent: "#b37d9f", name: "Core Control" },
+];
+
+function configureLevel(level) {
+  selectedLevel = level;
+  player.x = 80;
+  player.y = 270;
+  detection = 0;
+  if (level >= 2) {
+    factoryProps[0].label = levelThemes[level].name.toUpperCase();
+  }
+}
 
 const menuButtons = [
   { label: "START LEVEL 1", level: 1, y: 310 },
@@ -47,7 +65,7 @@ window.addEventListener("keydown", (event) => {
   }
   if (gameState === "menu" && (key === "enter" || key === " ")) gameState = "playing";
   if (gameState === "complete" && (key === "enter" || key === " ")) {
-    selectedLevel = Math.min(5, selectedLevel + 1);
+    configureLevel(Math.min(5, selectedLevel + 1));
     gameState = "playing";
   }
 });
@@ -75,6 +93,7 @@ function update(deltaTime) {
     for (const button of menuButtons) {
       if (mouse.x >= 350 && mouse.x <= 610 && mouse.y >= button.y - 24 && mouse.y <= button.y + 16) {
         selectedLevel = button.level || 1;
+        configureLevel(selectedLevel);
         gameState = "playing";
         mouse.down = false;
       }
@@ -175,7 +194,7 @@ function drawMenu() {
 }
 
 function drawPlaceholderLevel() {
-  ctx.fillStyle = "#101719";
+  ctx.fillStyle = levelThemes[selectedLevel]?.floor || "#101719";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   ctx.fillStyle = "#1f4a43";
   ctx.fillRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
