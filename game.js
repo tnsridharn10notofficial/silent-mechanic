@@ -112,7 +112,7 @@ function configureLevel(level) {
 
 const menuButtons = [
   { label: "START LEVEL 1", level: 1, y: 310 },
-  { label: "LEVELS 1-5", level: 0, y: 355 },
+  { label: "LEVELS 1-5", level: 1, y: 355 },
 ];
 
 window.addEventListener("keydown", (event) => {

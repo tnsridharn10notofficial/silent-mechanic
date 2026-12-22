@@ -1,0 +1,9 @@
+{
+  "name": "silent-mechanic-the-last-repair",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "python -m http.server 8080",
+    "test": "node tests/test-game.js"
+  }
+}
