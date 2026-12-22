@@ -32,6 +32,24 @@ const workers = [
 let hidden = false;
 let detection = 0;
 let elapsedTime = 0;
+let audioContext = null;
+let lastRepairedCount = 0;
+
+function playTone(frequency, duration = 0.08) {
+  try {
+    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.frequency.value = frequency;
+    gain.gain.value = 0.025;
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+  } catch (_) {
+    // Browser audio is optional.
+  }
+}
 const exitZone = { x: 875, y: 250, w: 70, h: 90 };
 const hazards = [
   { x: 250, y: 210, w: 260, h: 10, phase: 0 },
@@ -100,6 +118,7 @@ const menuButtons = [
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
   keys.add(key);
+  if (key === "r") configureLevel(selectedLevel);
   if (key === "escape") {
     if (gameState === "playing") gameState = "paused";
     else if (gameState === "paused") gameState = "playing";
@@ -203,6 +222,9 @@ function update(deltaTime) {
         }
       }
     }
+    const repairedCount = repairTargets.filter((target) => target.repaired).length;
+    if (repairedCount > lastRepairedCount) playTone(520);
+    lastRepairedCount = repairedCount;
     if (repairTargets.every((target) => target.repaired) &&
         player.x > exitZone.x && player.y > exitZone.y && player.y < exitZone.y + exitZone.h) {
       gameState = "complete";
@@ -226,6 +248,14 @@ function draw() {
     return;
   }
   drawPlaceholderLevel();
+  if (gameState === "paused") {
+    ctx.fillStyle = "rgba(9,11,13,0.82)";
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.fillStyle = "#d8e5e4";
+    ctx.font = "700 36px Segoe UI";
+    ctx.textAlign = "center";
+    ctx.fillText("PAUSED", WIDTH / 2, HEIGHT / 2);
+  }
   if (gameState === "complete" || gameState === "failed") {
     ctx.fillStyle = "rgba(9,11,13,0.88)";
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -265,6 +295,10 @@ function drawMenu() {
 function drawPlaceholderLevel() {
   ctx.fillStyle = levelThemes[selectedLevel]?.floor || "#101719";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillStyle = levelThemes[selectedLevel]?.accent || "#57c7a5";
+  ctx.font = "700 14px Segoe UI";
+  ctx.textAlign = "right";
+  ctx.fillText(`LEVEL ${selectedLevel} - ${levelThemes[selectedLevel]?.name || "Factory"}`, WIDTH - 24, 32);
   ctx.fillStyle = "#1f4a43";
   ctx.fillRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
   ctx.fillStyle = "#8cc9c5";
@@ -338,6 +372,12 @@ function drawPlaceholderLevel() {
   ctx.font = "12px Segoe UI";
   ctx.textAlign = "left";
   ctx.fillText(hidden ? "HIDDEN" : "DETECTION", 24, 52);
+  const repaired = repairTargets.filter((target) => target.repaired).length;
+  ctx.fillStyle = "#d8e5e4";
+  ctx.font = "600 12px Segoe UI";
+  ctx.fillText(`REPAIRS ${repaired}/${repairTargets.length}`, 24, HEIGHT - 24);
+  ctx.fillStyle = "#71878c";
+  ctx.fillText("WASD MOVE  E REPAIR  H HIDE  ESC PAUSE  R RESTART", 180, HEIGHT - 24);
   ctx.fillStyle = "#8cc9c5";
   ctx.font = "700 30px Segoe UI";
   ctx.textAlign = "center";
