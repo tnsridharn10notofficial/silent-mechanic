@@ -29,6 +29,8 @@ const workers = [
   { x: 300, y: 180, vx: 35, route: [300, 390], size: 12 },
   { x: 760, y: 300, vx: -30, route: [680, 840], size: 12 },
 ];
+let hidden = false;
+let detection = 0;
 
 const menuButtons = [
   { label: "START LEVEL 1", level: 1, y: 310 },
@@ -79,6 +81,7 @@ function update(deltaTime) {
     return;
   }
   if (gameState !== "playing") return;
+  hidden = keys.has("h");
 
   let dx = 0;
   let dy = 0;
@@ -106,6 +109,9 @@ function update(deltaTime) {
     for (const worker of workers) {
       worker.x += worker.vx * deltaTime;
       if (worker.x <= worker.route[0] || worker.x >= worker.route[1]) worker.vx *= -1;
+      const distance = Math.hypot(player.x - worker.x, player.y - worker.y);
+      if (!hidden && distance < 110) detection = Math.min(1, detection + deltaTime * 0.55);
+      else detection = Math.max(0, detection - deltaTime * 0.35);
     }
   }
 }
@@ -182,6 +188,11 @@ function drawPlaceholderLevel() {
     ctx.stroke();
   }
   for (const worker of workers) {
+    ctx.fillStyle = "rgba(210,116,103,0.08)";
+    ctx.beginPath();
+    ctx.moveTo(worker.x, worker.y);
+    ctx.arc(worker.x, worker.y, 110, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = "#d27467";
     ctx.beginPath();
     ctx.arc(worker.x, worker.y, worker.size, 0, Math.PI * 2);
@@ -189,6 +200,14 @@ function drawPlaceholderLevel() {
     ctx.fillStyle = "#ffe0ad";
     ctx.fillRect(worker.x - 3, worker.y - worker.size - 4, 6, 4);
   }
+  ctx.fillStyle = "#11191c";
+  ctx.fillRect(24, 24, 180, 12);
+  ctx.fillStyle = detection >= 0.8 ? "#d27467" : "#c29a52";
+  ctx.fillRect(24, 24, 180 * detection, 12);
+  ctx.fillStyle = "#71878c";
+  ctx.font = "12px Segoe UI";
+  ctx.textAlign = "left";
+  ctx.fillText(hidden ? "HIDDEN" : "DETECTION", 24, 52);
   ctx.fillStyle = "#8cc9c5";
   ctx.font = "700 30px Segoe UI";
   ctx.textAlign = "center";
@@ -196,7 +215,7 @@ function drawPlaceholderLevel() {
   ctx.fillStyle = "#71878c";
   ctx.font = "16px Segoe UI";
   ctx.fillText(gameState === "paused" ? "PAUSED - ESC TO RESUME" : "FACTORY OPERATIONS ACTIVE", WIDTH / 2, HEIGHT / 2);
-  ctx.fillStyle = "#57c7a5";
+  ctx.fillStyle = hidden ? "#3f6f68" : "#57c7a5";
   ctx.beginPath();
   ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
   ctx.fill();
