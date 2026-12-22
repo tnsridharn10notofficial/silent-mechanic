@@ -31,6 +31,7 @@ const workers = [
 ];
 let hidden = false;
 let detection = 0;
+const exitZone = { x: 875, y: 250, w: 70, h: 90 };
 
 const menuButtons = [
   { label: "START LEVEL 1", level: 1, y: 310 },
@@ -113,6 +114,11 @@ function update(deltaTime) {
       if (!hidden && distance < 110) detection = Math.min(1, detection + deltaTime * 0.55);
       else detection = Math.max(0, detection - deltaTime * 0.35);
     }
+    if (detection >= 1) gameState = "failed";
+    if (repairTargets.every((target) => target.repaired) &&
+        player.x > exitZone.x && player.y > exitZone.y && player.y < exitZone.y + exitZone.h) {
+      gameState = "complete";
+    }
   }
 }
 
@@ -132,6 +138,17 @@ function draw() {
     return;
   }
   drawPlaceholderLevel();
+  if (gameState === "complete" || gameState === "failed") {
+    ctx.fillStyle = "rgba(9,11,13,0.88)";
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.fillStyle = gameState === "complete" ? "#57c7a5" : "#d27467";
+    ctx.font = "700 36px Segoe UI";
+    ctx.textAlign = "center";
+    ctx.fillText(gameState === "complete" ? "LEVEL COMPLETE" : "DETECTED", WIDTH / 2, HEIGHT / 2);
+    ctx.fillStyle = "#d8e5e4";
+    ctx.font = "16px Segoe UI";
+    ctx.fillText("PRESS ENTER / SPACE TO CONTINUE", WIDTH / 2, HEIGHT / 2 + 40);
+  }
 }
 
 function drawMenu() {
@@ -160,6 +177,12 @@ function drawMenu() {
 function drawPlaceholderLevel() {
   ctx.fillStyle = "#101719";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillStyle = "#1f4a43";
+  ctx.fillRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
+  ctx.fillStyle = "#8cc9c5";
+  ctx.textAlign = "center";
+  ctx.font = "700 12px Segoe UI";
+  ctx.fillText("EXIT", exitZone.x + exitZone.w / 2, exitZone.y + exitZone.h / 2);
   ctx.strokeStyle = "#182225";
   ctx.lineWidth = 1;
   for (let x = 0; x < WIDTH; x += 40) {
