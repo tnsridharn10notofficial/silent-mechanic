@@ -75,6 +75,13 @@ function configureLevel(level) {
       { x: 350, y: 430, vx: -38, route: [320, 560], size: 12 }
     );
   }
+  if (level === 5) {
+    workers.push(
+      { x: 520, y: 260, vx: 48, route: [470, 650], size: 12 },
+      { x: 350, y: 430, vx: -42, route: [320, 560], size: 12 },
+      { x: 760, y: 150, vx: 45, route: [700, 850], size: 12 }
+    );
+  }
   if (level >= 2) {
     factoryProps[0].label = levelThemes[level].name.toUpperCase();
   }
