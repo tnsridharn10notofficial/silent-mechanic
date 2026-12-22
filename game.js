@@ -6,6 +6,38 @@ const ctx = canvas.getContext("2d");
 const WIDTH = 960;
 const HEIGHT = 540;
 let lastTime = 0;
+let gameState = "menu";
+let selectedLevel = 1;
+let mouse = { x: 0, y: 0, down: false };
+
+const menuButtons = [
+  { label: "START LEVEL 1", level: 1, y: 310 },
+  { label: "LEVELS 1-5", level: 0, y: 355 },
+];
+
+window.addEventListener("keydown", (event) => {
+  const key = event.key.toLowerCase();
+  if (key === "escape") {
+    if (gameState === "playing") gameState = "paused";
+    else if (gameState === "paused") gameState = "playing";
+  }
+  if (gameState === "menu" && (key === "enter" || key === " ")) {
+    gameState = "playing";
+  }
+  if (gameState === "complete" && (key === "enter" || key === " ")) {
+    selectedLevel = Math.min(5, selectedLevel + 1);
+    gameState = "playing";
+  }
+});
+
+canvas.addEventListener("mousemove", (event) => {
+  const rect = canvas.getBoundingClientRect();
+  mouse.x = (event.clientX - rect.left) * (WIDTH / rect.width);
+  mouse.y = (event.clientY - rect.top) * (HEIGHT / rect.height);
+});
+
+canvas.addEventListener("mousedown", () => { mouse.down = true; });
+window.addEventListener("mouseup", () => { mouse.down = false; });
 
 function clearCanvas() {
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
@@ -14,18 +46,60 @@ function clearCanvas() {
 }
 
 function update(deltaTime) {
-  // Gameplay systems are added in subsequent phases.
+  if (!mouse.down) return;
+  if (gameState === "menu") {
+    for (const button of menuButtons) {
+      if (mouse.x >= 350 && mouse.x <= 610 && mouse.y >= button.y - 24 && mouse.y <= button.y + 16) {
+        selectedLevel = button.level || 1;
+        gameState = "playing";
+        mouse.down = false;
+      }
+    }
+  }
 }
 
 function draw() {
   clearCanvas();
+  if (gameState === "menu") {
+    drawMenu();
+    return;
+  }
+  drawPlaceholderLevel();
+}
+
+function drawMenu() {
   ctx.fillStyle = "#8cc9c5";
-  ctx.font = "700 28px Segoe UI";
+  ctx.font = "700 38px Segoe UI";
   ctx.textAlign = "center";
-  ctx.fillText("SILENT MECHANIC", WIDTH / 2, HEIGHT / 2 - 12);
+  ctx.fillText("SILENT MECHANIC", WIDTH / 2, 210);
   ctx.fillStyle = "#71878c";
   ctx.font = "16px Segoe UI";
-  ctx.fillText("Canvas rendering and game loop initialized", WIDTH / 2, HEIGHT / 2 + 24);
+  ctx.fillText("THE LAST REPAIR", WIDTH / 2, 242);
+  for (const button of menuButtons) {
+    const hover = mouse.x >= 350 && mouse.x <= 610 && mouse.y >= button.y - 24 && mouse.y <= button.y + 16;
+    ctx.fillStyle = hover ? "#1c3438" : "#11191c";
+    ctx.fillRect(350, button.y - 24, 260, 40);
+    ctx.strokeStyle = hover ? "#8cc9c5" : "#405157";
+    ctx.strokeRect(350, button.y - 24, 260, 40);
+    ctx.fillStyle = "#d8e5e4";
+    ctx.font = "600 16px Segoe UI";
+    ctx.fillText(button.label, WIDTH / 2, button.y + 2);
+  }
+  ctx.fillStyle = "#71878c";
+  ctx.font = "13px Segoe UI";
+  ctx.fillText("ENTER / SPACE - Start", WIDTH / 2, 430);
+}
+
+function drawPlaceholderLevel() {
+  ctx.fillStyle = "#101719";
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillStyle = "#8cc9c5";
+  ctx.font = "700 30px Segoe UI";
+  ctx.textAlign = "center";
+  ctx.fillText(`LEVEL ${selectedLevel}`, WIDTH / 2, 80);
+  ctx.fillStyle = "#71878c";
+  ctx.font = "16px Segoe UI";
+  ctx.fillText(gameState === "paused" ? "PAUSED - ESC TO RESUME" : "FACTORY OPERATIONS ACTIVE", WIDTH / 2, HEIGHT / 2);
 }
 
 function frame(time) {
