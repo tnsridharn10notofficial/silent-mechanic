@@ -62,9 +62,17 @@ function configureLevel(level) {
       repaired: false,
     });
   }
+  if (level === 3) {
+    workers.push({ x: 520, y: 260, vx: 42, route: [470, 650], size: 12 });
+  }
   if (level >= 2) {
     factoryProps[0].label = levelThemes[level].name.toUpperCase();
   }
+  workers.splice(0, workers.length);
+  workers.push(
+    { x: 300, y: 180, vx: 35, route: [300, 390], size: 12 },
+    { x: 760, y: 300, vx: -30, route: [680, 840], size: 12 }
+  );
 }
 
 const menuButtons = [
