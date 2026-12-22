@@ -46,6 +46,17 @@ function configureLevel(level) {
   player.x = 80;
   player.y = 270;
   detection = 0;
+  repairTargets.splice(0, repairTargets.length);
+  const count = 1 + Math.floor((level - 1) / 2);
+  for (let i = 0; i < count; i++) {
+    repairTargets.push({
+      x: 620 - i * 180,
+      y: 180 + i * 140,
+      r: 24,
+      progress: 0,
+      repaired: false,
+    });
+  }
   if (level >= 2) {
     factoryProps[0].label = levelThemes[level].name.toUpperCase();
   }
