@@ -22,6 +22,9 @@ const factoryProps = [
   { x: 500, y: 80, w: 150, h: 65, label: "ASSEMBLY" },
   { x: 730, y: 390, w: 130, h: 70, label: "STORAGE" },
 ];
+const repairTargets = [
+  { x: 620, y: 240, r: 24, progress: 0, repaired: false },
+];
 
 const menuButtons = [
   { label: "START LEVEL 1", level: 1, y: 310 },
@@ -89,6 +92,14 @@ function update(deltaTime) {
     if (!collides(player.x, nextY)) player.y = Math.max(player.radius, Math.min(HEIGHT - player.radius, nextY));
     if (dx) player.facing = Math.sign(dx);
   }
+  if (keys.has("e")) {
+    for (const target of repairTargets) {
+      if (Math.hypot(player.x - target.x, player.y - target.y) < target.r + 38 && !target.repaired) {
+        target.progress = Math.min(1, target.progress + deltaTime * 0.7);
+        if (target.progress >= 1) target.repaired = true;
+      }
+    }
+  }
 }
 
 function collides(x, y) {
@@ -151,6 +162,17 @@ function drawPlaceholderLevel() {
   for (const prop of factoryProps) ctx.fillText(prop.label, prop.x + 12, prop.y + 22);
   ctx.fillStyle = "#27343a";
   for (const wall of walls) ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+  for (const target of repairTargets) {
+    ctx.fillStyle = target.repaired ? "#57c7a5" : "#c29a52";
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#d8e5e4";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, target.r + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * target.progress);
+    ctx.stroke();
+  }
   ctx.fillStyle = "#8cc9c5";
   ctx.font = "700 30px Segoe UI";
   ctx.textAlign = "center";
