@@ -69,6 +69,12 @@ function configureLevel(level) {
   if (level === 3) {
     workers.push({ x: 520, y: 260, vx: 42, route: [470, 650], size: 12 });
   }
+  if (level === 4) {
+    workers.push(
+      { x: 520, y: 260, vx: 42, route: [470, 650], size: 12 },
+      { x: 350, y: 430, vx: -38, route: [320, 560], size: 12 }
+    );
+  }
   if (level >= 2) {
     factoryProps[0].label = levelThemes[level].name.toUpperCase();
   }
