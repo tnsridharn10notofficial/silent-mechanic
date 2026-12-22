@@ -16,6 +16,12 @@ const walls = [
   { x: 430, y: 0, w: 24, h: 210 },
   { x: 430, y: 330, w: 24, h: 210 },
 ];
+const factoryProps = [
+  { x: 40, y: 80, w: 130, h: 55, label: "INTAKE" },
+  { x: 280, y: 420, w: 120, h: 60, label: "PRESS" },
+  { x: 500, y: 80, w: 150, h: 65, label: "ASSEMBLY" },
+  { x: 730, y: 390, w: 130, h: 70, label: "STORAGE" },
+];
 
 const menuButtons = [
   { label: "START LEVEL 1", level: 1, y: 310 },
@@ -129,6 +135,20 @@ function drawMenu() {
 function drawPlaceholderLevel() {
   ctx.fillStyle = "#101719";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.strokeStyle = "#182225";
+  ctx.lineWidth = 1;
+  for (let x = 0; x < WIDTH; x += 40) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, HEIGHT); ctx.stroke();
+  }
+  for (let y = 0; y < HEIGHT; y += 40) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WIDTH, y); ctx.stroke();
+  }
+  ctx.fillStyle = "#19272b";
+  for (const prop of factoryProps) ctx.fillRect(prop.x, prop.y, prop.w, prop.h);
+  ctx.fillStyle = "#71878c";
+  ctx.font = "700 12px Segoe UI";
+  ctx.textAlign = "left";
+  for (const prop of factoryProps) ctx.fillText(prop.label, prop.x + 12, prop.y + 22);
   ctx.fillStyle = "#27343a";
   for (const wall of walls) ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
   ctx.fillStyle = "#8cc9c5";
