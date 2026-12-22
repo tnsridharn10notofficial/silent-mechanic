@@ -37,6 +37,10 @@ const hazards = [
   { x: 250, y: 210, w: 260, h: 10, phase: 0 },
   { x: 520, y: 390, w: 220, h: 10, phase: 1.5 },
 ];
+const cameras = [
+  { x: 480, y: 60, angle: 0.4, range: 150 },
+  { x: 820, y: 90, angle: 2.4, range: 170 },
+];
 const levelThemes = [
   null,
   { floor: "#101719", accent: "#57c7a5", name: "Intake Wing" },
@@ -173,6 +177,19 @@ function update(deltaTime) {
         detection = Math.min(1, detection + deltaTime * 0.9);
       }
     }
+    if (selectedLevel >= 4) {
+      for (const camera of cameras) {
+        camera.angle += deltaTime * 0.35;
+        const dx = player.x - camera.x;
+        const dy = player.y - camera.y;
+        const distance = Math.hypot(dx, dy);
+        const viewAngle = Math.atan2(dy, dx);
+        let difference = Math.atan2(Math.sin(viewAngle - camera.angle), Math.cos(viewAngle - camera.angle));
+        if (!hidden && distance < camera.range && Math.abs(difference) < 0.42) {
+          detection = Math.min(1, detection + deltaTime * 0.7);
+        }
+      }
+    }
     if (repairTargets.every((target) => target.repaired) &&
         player.x > exitZone.x && player.y > exitZone.y && player.y < exitZone.y + exitZone.h) {
       gameState = "complete";
@@ -246,6 +263,18 @@ function drawPlaceholderLevel() {
       const active = Math.sin(elapsedTime * 1.8 + hazard.phase) > 0.15;
       ctx.fillStyle = active ? "rgba(210,116,103,0.7)" : "rgba(210,116,103,0.12)";
       ctx.fillRect(hazard.x, hazard.y, hazard.w, hazard.h);
+    }
+  }
+  if (selectedLevel >= 4) {
+    for (const camera of cameras) {
+      ctx.fillStyle = "#d8e5e4";
+      ctx.fillRect(camera.x - 8, camera.y - 5, 16, 10);
+      ctx.strokeStyle = "rgba(210,116,103,0.32)";
+      ctx.beginPath();
+      ctx.moveTo(camera.x, camera.y);
+      ctx.arc(camera.x, camera.y, camera.range, camera.angle - 0.42, camera.angle + 0.42);
+      ctx.closePath();
+      ctx.stroke();
     }
   }
   ctx.strokeStyle = "#182225";
