@@ -9,6 +9,8 @@ let lastTime = 0;
 let gameState = "menu";
 let selectedLevel = 1;
 let mouse = { x: 0, y: 0, down: false };
+const keys = new Set();
+const player = { x: 80, y: 270, radius: 14, speed: 150, facing: 1 };
 
 const menuButtons = [
   { label: "START LEVEL 1", level: 1, y: 310 },
@@ -17,18 +19,19 @@ const menuButtons = [
 
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
+  keys.add(key);
   if (key === "escape") {
     if (gameState === "playing") gameState = "paused";
     else if (gameState === "paused") gameState = "playing";
   }
-  if (gameState === "menu" && (key === "enter" || key === " ")) {
-    gameState = "playing";
-  }
+  if (gameState === "menu" && (key === "enter" || key === " ")) gameState = "playing";
   if (gameState === "complete" && (key === "enter" || key === " ")) {
     selectedLevel = Math.min(5, selectedLevel + 1);
     gameState = "playing";
   }
 });
+
+window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
 
 canvas.addEventListener("mousemove", (event) => {
   const rect = canvas.getBoundingClientRect();
@@ -46,8 +49,8 @@ function clearCanvas() {
 }
 
 function update(deltaTime) {
-  if (!mouse.down) return;
   if (gameState === "menu") {
+    if (!mouse.down) return;
     for (const button of menuButtons) {
       if (mouse.x >= 350 && mouse.x <= 610 && mouse.y >= button.y - 24 && mouse.y <= button.y + 16) {
         selectedLevel = button.level || 1;
@@ -55,6 +58,23 @@ function update(deltaTime) {
         mouse.down = false;
       }
     }
+    return;
+  }
+  if (gameState !== "playing") return;
+
+  let dx = 0;
+  let dy = 0;
+  if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
+  if (keys.has("d") || keys.has("arrowright")) dx += 1;
+  if (keys.has("w") || keys.has("arrowup")) dy -= 1;
+  if (keys.has("s") || keys.has("arrowdown")) dy += 1;
+  if (dx || dy) {
+    const length = Math.hypot(dx, dy);
+    dx /= length;
+    dy /= length;
+    player.x = Math.max(player.radius, Math.min(WIDTH - player.radius, player.x + dx * player.speed * deltaTime));
+    player.y = Math.max(player.radius, Math.min(HEIGHT - player.radius, player.y + dy * player.speed * deltaTime));
+    if (dx) player.facing = Math.sign(dx);
   }
 }
 
@@ -100,6 +120,14 @@ function drawPlaceholderLevel() {
   ctx.fillStyle = "#71878c";
   ctx.font = "16px Segoe UI";
   ctx.fillText(gameState === "paused" ? "PAUSED - ESC TO RESUME" : "FACTORY OPERATIONS ACTIVE", WIDTH / 2, HEIGHT / 2);
+  ctx.fillStyle = "#57c7a5";
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#d8e5e4";
+  ctx.beginPath();
+  ctx.arc(player.x + player.facing * 7, player.y - 4, 3, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 function frame(time) {
