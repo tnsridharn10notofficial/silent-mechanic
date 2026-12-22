@@ -25,6 +25,10 @@ const factoryProps = [
 const repairTargets = [
   { x: 620, y: 240, r: 24, progress: 0, repaired: false },
 ];
+const workers = [
+  { x: 300, y: 180, vx: 35, route: [300, 390], size: 12 },
+  { x: 760, y: 300, vx: -30, route: [680, 840], size: 12 },
+];
 
 const menuButtons = [
   { label: "START LEVEL 1", level: 1, y: 310 },
@@ -99,6 +103,10 @@ function update(deltaTime) {
         if (target.progress >= 1) target.repaired = true;
       }
     }
+    for (const worker of workers) {
+      worker.x += worker.vx * deltaTime;
+      if (worker.x <= worker.route[0] || worker.x >= worker.route[1]) worker.vx *= -1;
+    }
   }
 }
 
@@ -172,6 +180,14 @@ function drawPlaceholderLevel() {
     ctx.beginPath();
     ctx.arc(target.x, target.y, target.r + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * target.progress);
     ctx.stroke();
+  }
+  for (const worker of workers) {
+    ctx.fillStyle = "#d27467";
+    ctx.beginPath();
+    ctx.arc(worker.x, worker.y, worker.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffe0ad";
+    ctx.fillRect(worker.x - 3, worker.y - worker.size - 4, 6, 4);
   }
   ctx.fillStyle = "#8cc9c5";
   ctx.font = "700 30px Segoe UI";
