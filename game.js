@@ -31,7 +31,12 @@ const workers = [
 ];
 let hidden = false;
 let detection = 0;
+let elapsedTime = 0;
 const exitZone = { x: 875, y: 250, w: 70, h: 90 };
+const hazards = [
+  { x: 250, y: 210, w: 260, h: 10, phase: 0 },
+  { x: 520, y: 390, w: 220, h: 10, phase: 1.5 },
+];
 const levelThemes = [
   null,
   { floor: "#101719", accent: "#57c7a5", name: "Intake Wing" },
@@ -99,6 +104,7 @@ function clearCanvas() {
 }
 
 function update(deltaTime) {
+  elapsedTime += deltaTime;
   if (gameState === "menu") {
     if (!mouse.down) return;
     for (const button of menuButtons) {
@@ -145,6 +151,14 @@ function update(deltaTime) {
       else detection = Math.max(0, detection - deltaTime * 0.35);
     }
     if (detection >= 1) gameState = "failed";
+    for (const hazard of hazards) {
+      const active = Math.sin(elapsedTime * 1.8 + hazard.phase) > 0.15;
+      if (active && selectedLevel >= 3 &&
+          player.x + player.radius > hazard.x && player.x - player.radius < hazard.x + hazard.w &&
+          player.y + player.radius > hazard.y && player.y - player.radius < hazard.y + hazard.h) {
+        detection = Math.min(1, detection + deltaTime * 0.9);
+      }
+    }
     if (repairTargets.every((target) => target.repaired) &&
         player.x > exitZone.x && player.y > exitZone.y && player.y < exitZone.y + exitZone.h) {
       gameState = "complete";
@@ -213,6 +227,13 @@ function drawPlaceholderLevel() {
   ctx.textAlign = "center";
   ctx.font = "700 12px Segoe UI";
   ctx.fillText("EXIT", exitZone.x + exitZone.w / 2, exitZone.y + exitZone.h / 2);
+  if (selectedLevel >= 3) {
+    for (const hazard of hazards) {
+      const active = Math.sin(elapsedTime * 1.8 + hazard.phase) > 0.15;
+      ctx.fillStyle = active ? "rgba(210,116,103,0.7)" : "rgba(210,116,103,0.12)";
+      ctx.fillRect(hazard.x, hazard.y, hazard.w, hazard.h);
+    }
+  }
   ctx.strokeStyle = "#182225";
   ctx.lineWidth = 1;
   for (let x = 0; x < WIDTH; x += 40) {
